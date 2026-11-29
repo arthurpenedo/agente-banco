@@ -66,7 +66,7 @@ def _relatorio(args: argparse.Namespace) -> int:
         print(f"Erro: --html passa por um arquivo, passe um caminho dentro de uma pasta: {args.html}",
               file=sys.stderr)
         return 2
-    for caminho, e in zip(args.execucoes, execucoes):
+    for caminho, e in zip(args.execucoes, execucoes, strict=True):
         if not isinstance(e, dict) or not isinstance(e.get("resumo"), dict) or "modelo" not in e:
             print(f"Erro: {caminho} não é uma avaliação salva por `avaliar --saida` (faltam `modelo` e `resumo`).",
                   file=sys.stderr)
