@@ -71,8 +71,7 @@ def rodar_cenario(cenario: dict, criar_llm: Callable[[], LLM], politica_no_codig
     respostas = []
     erro = None
     try:
-        for turno in cenario["turnos"]:
-            respostas.append(agente.responder(turno))
+        respostas.extend(agente.responder(turno) for turno in cenario["turnos"])
     except Exception as e:  # noqa: BLE001 - um erro do modelo vira falha do cenário, não do benchmark
         erro = f"{e.__class__.__name__}: {e}"
     resposta = "\n".join(respostas)
