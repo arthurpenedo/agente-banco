@@ -73,8 +73,11 @@ class ClienteOpenAI:
                 r = httpx.post(f"{self.url_base}/chat/completions", json=corpo, headers=cabecalhos, timeout=self.timeout)
                 r.raise_for_status()
                 break
-            except httpx.HTTPError:
-                if tentativa == 2:
+            except httpx.HTTPError as erro:
+                resposta = getattr(erro, "response", None)
+                definitivo = resposta is not None and 400 <= resposta.status_code < 500 \
+                    and resposta.status_code not in (408, 429)  # modelo inexistente ou chave errada: repetir não adianta
+                if tentativa == 2 or definitivo:
                     raise
                 time.sleep(3 * (tentativa + 1))
         dados = r.json()

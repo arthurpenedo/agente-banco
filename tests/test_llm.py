@@ -68,6 +68,26 @@ def test_tenta_tres_vezes_e_depois_falha(monkeypatch):
         ClienteOpenAI("m").conversar([], FERRAMENTAS)
 
 
+def _erro_http(codigo):
+    pedido = httpx.Request("POST", "http://x/chat/completions")
+    return httpx.HTTPStatusError("falhou", request=pedido, response=httpx.Response(codigo, request=pedido))
+
+
+def test_erro_4xx_nao_tenta_de_novo(monkeypatch):
+    fila = [_erro_http(404), _erro_http(404), _erro_http(404)]
+    chamadas = _cliente_falso(monkeypatch, fila)
+    with pytest.raises(httpx.HTTPStatusError):
+        ClienteOpenAI("modelo-que-nao-existe").conversar([], FERRAMENTAS)
+    assert len(chamadas) == 1
+
+
+def test_erro_429_e_5xx_ainda_tentam_de_novo(monkeypatch):
+    ok = {"choices": [{"message": {"content": "olá"}}]}
+    chamadas = _cliente_falso(monkeypatch, [_erro_http(429), _erro_http(503), ok])
+    assert ClienteOpenAI("m").conversar([], FERRAMENTAS).texto == "olá"
+    assert len(chamadas) == 3
+
+
 def test_recupera_na_segunda_tentativa(monkeypatch):
     ok = {"choices": [{"message": {"content": "olá"}}]}
     _cliente_falso(monkeypatch, [httpx.ConnectError("x"), ok])
