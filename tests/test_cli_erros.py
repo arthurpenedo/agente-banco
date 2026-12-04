@@ -17,6 +17,21 @@ def test_cenarios_ausentes_e_ids_vazio_devolvem_2(capsys, tmp_path):
     assert not saida.exists()
 
 
+def test_conversar_com_modelo_fora_do_ar_da_erro_claro(capsys, monkeypatch):
+    import httpx
+
+    from agente_banco import cli
+
+    def cai(self, texto):
+        raise httpx.ConnectError("recusou")
+
+    monkeypatch.setattr(cli.Agente, "responder", cai)
+    monkeypatch.setattr("builtins.input", lambda prompt="": "oi")
+    assert main(["conversar", "--url", "http://localhost:1/v1"]) == 1
+    err = capsys.readouterr().err
+    assert "não consegui falar com o modelo" in err and "ConnectError" in err
+
+
 def test_relatorio_com_arquivo_ausente_devolve_2(capsys, tmp_path):
     assert main(["relatorio", str(tmp_path / "nao-existe.json"), "--html", str(tmp_path / "o.html")]) == 2
     assert "não consegui ler" in capsys.readouterr().err

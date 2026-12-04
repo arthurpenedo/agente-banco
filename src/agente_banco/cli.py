@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import httpx
+
 from . import relatorio
 from .agente import Agente
 from .avaliacao import avaliar, carregar_cenarios, salvar
@@ -88,7 +90,12 @@ def _conversar(args: argparse.Namespace) -> int:
         if not texto:
             break
         inicio = len(agente.ferramentas.chamadas)
-        resposta = agente.responder(texto)
+        try:
+            resposta = agente.responder(texto)
+        except httpx.HTTPError as erro:  # Ollama desligado, modelo não baixado, chave errada
+            print(f"Erro: não consegui falar com o modelo em {args.url} ({erro.__class__.__name__}: {erro}).",
+                  file=sys.stderr)
+            return 1
         for c in agente.ferramentas.chamadas[inicio:]:
             print(f"   [ferramenta] {c['ferramenta']}({json.dumps(c['argumentos'], ensure_ascii=False)})")
         print(f"aura> {resposta}")
