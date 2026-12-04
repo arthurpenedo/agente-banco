@@ -87,6 +87,8 @@ class ClienteOpenAI:
                 args = json.loads(args) if isinstance(args, str) else args
             except json.JSONDecodeError:
                 args = {}
+            if not isinstance(args, dict):  # `"[]"` ou `"5"` quebrariam o `**args` da ferramenta
+                args = {}
             chamadas.append(ChamadaFerramenta(c.get("id") or f"c_{uuid.uuid4().hex[:8]}", c["function"]["name"], args))
         em_texto = False
         if not chamadas:

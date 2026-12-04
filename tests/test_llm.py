@@ -41,6 +41,15 @@ def test_argumentos_invalidos_viram_dict_vazio(monkeypatch):
     assert r.chamadas[0].argumentos == {} and r.chamadas[0].id.startswith("c_")
 
 
+def test_argumentos_que_nao_sao_objeto_viram_dict_vazio(monkeypatch):
+    dados = {"choices": [{"message": {"tool_calls": [
+        {"function": {"name": "saldo", "arguments": "[1, 2]"}},
+        {"function": {"name": "saldo", "arguments": "5"}}]}}]}
+    _cliente_falso(monkeypatch, [dados])
+    r = ClienteOpenAI("m").conversar([], FERRAMENTAS)
+    assert [c.argumentos for c in r.chamadas] == [{}, {}]
+
+
 def test_chamada_escrita_como_texto(monkeypatch):
     texto = 'Vou consultar: {"name": "saldo", "arguments": {"conta": "9"}}'
     _cliente_falso(monkeypatch, [{"choices": [{"message": {"content": texto}}]}])
