@@ -55,6 +55,26 @@ def _avaliar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _numero(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _campo_invalido(e: dict) -> str | None:
+    """Nome do primeiro campo que o relatório usa e que falta ou tem tipo errado (None se está tudo certo)."""
+    if "politica_no_codigo" not in e:
+        return "falta `politica_no_codigo`"
+    if not isinstance(e.get("resultados"), list):
+        return "`resultados` deve ser uma lista"
+    r = e["resumo"]
+    for campo in ("taxa_sucesso", "cenarios", "violacoes_de_politica", "passos_medios", "segundos_medios"):
+        if not _numero(r.get(campo)):
+            return f"`resumo.{campo}` deve ser número"
+    cat = r.get("por_categoria")
+    if not isinstance(cat, dict) or not all(_numero(v) for v in cat.values()):
+        return "`resumo.por_categoria` deve ser um mapa de números"
+    return None
+
+
 def _relatorio(args: argparse.Namespace) -> int:
     try:
         execucoes = [json.loads(Path(c).read_text(encoding="utf-8")) for c in args.execucoes]
@@ -72,6 +92,9 @@ def _relatorio(args: argparse.Namespace) -> int:
         if not isinstance(e, dict) or not isinstance(e.get("resumo"), dict) or "modelo" not in e:
             print(f"Erro: {caminho} não é uma avaliação salva por `avaliar --saida` (faltam `modelo` e `resumo`).",
                   file=sys.stderr)
+            return 2
+        if (problema := _campo_invalido(e)):
+            print(f"Erro: {caminho} está incompleto ou com tipo errado: {problema}.", file=sys.stderr)
             return 2
     Path(args.html).parent.mkdir(parents=True, exist_ok=True)
     Path(args.html).write_text(relatorio.gerar(execucoes), encoding="utf-8")

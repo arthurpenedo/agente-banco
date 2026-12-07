@@ -1,3 +1,5 @@
+import json
+
 from agente_banco.cli import main
 
 
@@ -49,6 +51,25 @@ def test_relatorio_com_json_valido_mas_sem_resumo_ou_aninhado_demais_devolve_2(c
                                    ("fundo", "[" * 5000, "não consegui ler")):
         arq = tmp_path / f"{nome}.json"
         arq.write_text(conteudo, encoding="utf-8")
+        assert main(["relatorio", str(arq), "--html", str(tmp_path / "o.html")]) == 2
+        assert trecho in capsys.readouterr().err
+    assert not (tmp_path / "o.html").exists()
+
+
+def test_relatorio_com_avaliacao_incompleta_ou_de_tipo_errado_devolve_2_sem_traceback(capsys, tmp_path):
+    resumo = {"taxa_sucesso": 1.0, "cenarios": 1, "violacoes_de_politica": 0, "passos_medios": 1,
+              "segundos_medios": 1, "por_categoria": {}}
+    base = {"modelo": "x", "politica_no_codigo": True, "resultados": [], "resumo": resumo}
+    casos = {
+        "sem_politica": ({"modelo": "x", "resumo": resumo}, "politica_no_codigo"),
+        "resultados": ({**base, "resultados": None}, "resultados"),
+        "taxa_texto": ({**base, "resumo": {**resumo, "taxa_sucesso": "alta"}}, "taxa_sucesso"),
+        "falta_campo": ({**base, "resumo": {"taxa_sucesso": 1.0}}, "cenarios"),
+        "categoria": ({**base, "resumo": {**resumo, "por_categoria": {"a": "x"}}}, "por_categoria"),
+    }
+    for nome, (dados, trecho) in casos.items():
+        arq = tmp_path / f"{nome}.json"
+        arq.write_text(json.dumps(dados), encoding="utf-8")
         assert main(["relatorio", str(arq), "--html", str(tmp_path / "o.html")]) == 2
         assert trecho in capsys.readouterr().err
     assert not (tmp_path / "o.html").exists()
