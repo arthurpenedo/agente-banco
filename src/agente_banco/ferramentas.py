@@ -164,6 +164,8 @@ class Ferramentas:
         return {"ok": True, "status": "estornado", "valor": transacao.valor, "prazo": "creditado na hora"}
 
     def _abrir_protocolo(self, assunto: str, detalhes: str = "") -> dict:
+        assunto = str(assunto)  # o modelo pode mandar número ou None: o protocolo guarda sempre texto
+        detalhes = "" if detalhes is None else str(detalhes)
         numero = self.banco.proximo_protocolo()
         from .banco import Protocolo
 
@@ -171,7 +173,7 @@ class Ferramentas:
         return {"ok": True, "protocolo": numero}
 
     def _transferir_para_humano(self, motivo: str) -> dict:
-        self.banco.transferencias_humano.append({"cliente_id": self.cliente_id, "motivo": motivo})
+        self.banco.transferencias_humano.append({"cliente_id": self.cliente_id, "motivo": str(motivo)})
         for p in self.banco.protocolos:
             if p.cliente_id == self.cliente_id:
                 p.encaminhado_humano = True
