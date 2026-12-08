@@ -246,3 +246,7 @@ def test_motivo_fora_do_enum_e_recusado_sem_mexer_no_estado():
     assert not f.banco.estornos
     r = json.loads(f.executar("bloquear_cartao", {"final_cartao": "4417", "motivo": "tedio"}))
     assert "motivo inválido" in r["erro"]
+
+
+def test_bm25_com_base_vazia_devolve_lista_vazia():
+    assert BM25([]).buscar("estorno") == []

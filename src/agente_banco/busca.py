@@ -50,7 +50,7 @@ class BM25:
     def __init__(self, trechos: list[Trecho], k1: float = 1.5, b: float = 0.75) -> None:
         self.trechos = trechos
         self.docs = [_tokens(f"{t.documento} {t.texto}") for t in trechos]
-        self.media = sum(map(len, self.docs)) / len(self.docs)
+        self.media = sum(map(len, self.docs)) / len(self.docs) if self.docs else 0.0  # base vazia: busca devolve []
         df = Counter(tok for doc in self.docs for tok in set(doc))
         n = len(self.docs)
         self.idf = {tok: math.log(1 + (n - f + 0.5) / (f + 0.5)) for tok, f in df.items()}
