@@ -77,7 +77,7 @@ def _campo_invalido(e: dict) -> str | None:
 
 def _relatorio(args: argparse.Namespace) -> int:
     try:
-        execucoes = [json.loads(Path(c).read_text(encoding="utf-8")) for c in args.execucoes]
+        execucoes = [json.loads(Path(c).read_text(encoding="utf-8-sig")) for c in args.execucoes]
     except (OSError, ValueError, RecursionError) as erro:  # arquivo ausente, JSON quebrado ou aninhado demais
         print(f"Erro: não consegui ler a avaliação: {erro}", file=sys.stderr)
         return 2

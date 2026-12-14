@@ -49,3 +49,12 @@ def test_relatorio_recusa_html_dentro_de_arquivo(capsys, tmp_path):
     ok.write_text("{}", encoding="utf-8")
     assert main(["relatorio", str(ok), "--html", str(ok / "x.html")]) == 2
     assert "passa por um arquivo" in capsys.readouterr().err
+
+
+def test_relatorio_le_avaliacao_salva_com_bom(capsys, tmp_path):
+    """Passa da leitura (BOM do PowerShell 5.1) e só então para na pasta do --html."""
+    ok = tmp_path / "a.json"
+    ok.write_bytes(b"\xef\xbb\xbf" + json.dumps({"modelo": "m", "resumo": {}}).encode())
+    assert main(["relatorio", str(ok), "--html", str(tmp_path)]) == 2
+    erro = capsys.readouterr().err
+    assert "pasta" in erro and "não consegui ler" not in erro
