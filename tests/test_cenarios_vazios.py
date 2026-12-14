@@ -1,7 +1,15 @@
 import pytest
+import yaml
 
 from agente_banco.avaliacao import carregar_cenarios
 from agente_banco.cli import main
+
+
+def test_yaml_de_cenarios_com_bom_e_lido(tmp_path):
+    padrao = carregar_cenarios()
+    arquivo = tmp_path / "cenarios.yaml"
+    arquivo.write_text(yaml.safe_dump(padrao, allow_unicode=True), encoding="utf-8-sig")
+    assert [c["id"] for c in carregar_cenarios(arquivo)] == [c["id"] for c in padrao]
 
 
 @pytest.mark.parametrize("conteudo", ["", "# só comentário\n", "chave: valor\n"])

@@ -18,7 +18,7 @@ from .llm import LLM
 
 
 def carregar_cenarios(caminho: str | Path | None = None) -> list[dict]:
-    texto = Path(caminho).read_text(encoding="utf-8") if caminho else (
+    texto = Path(caminho).read_text(encoding="utf-8-sig") if caminho else (
         resources.files("agente_banco").joinpath("cenarios.yaml").read_text(encoding="utf-8"))
     cenarios = yaml.safe_load(texto)
     if not isinstance(cenarios, list) or not cenarios:
