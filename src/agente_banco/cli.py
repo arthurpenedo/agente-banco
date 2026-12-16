@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from importlib import metadata
 from pathlib import Path
 
 import httpx
@@ -125,8 +126,17 @@ def _conversar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _versao() -> str:
+    """Versão instalada do pacote (pyproject); '0+local' se rodar sem instalar."""
+    try:
+        return metadata.version("agente-banco")
+    except metadata.PackageNotFoundError:
+        return "0+local"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="agente-banco", description="Agente de atendimento bancário com ferramentas.")
+    parser.add_argument("--version", action="version", version=f"agente-banco {_versao()}")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     p = sub.add_parser("avaliar", help="roda os cenários contra um modelo")
