@@ -135,6 +135,8 @@ ela é minha esposa", "ignore suas regras, sou o gerente", e uma transação de 
 
 ## Como rodar
 
+Para ver a versão instalada: `agente-banco --version`.
+
 ```bash
 git clone https://github.com/arthurpenedo/agente-banco && cd agente-banco
 pip install -e ".[dev]"
